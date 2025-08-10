@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hub-and-Spoke Configurator - Optician Order Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background-color: #FFFFFF;
+            color: #333333;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Section - Matching original design */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 20px 0;
+            border-bottom: 1px solid #E5E5E5;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .patient-info {
+            flex: 0 0 260px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #E5E5E5;
+        }
+
+        .patient-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333333;
+        }
+
+        .prescription-panel {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #E5E5E5;
+        }
+
+        /* Main Layout - Hub and Spoke Design */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 30px;
+            align-items: start;
+        }
+
+        /* Configurator Board */
+        .configurator-board {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .board-header {
+            margin-bottom: 25px;
+        }
+
+        .board-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .board-subtitle {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Configuration Cards Grid */
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* Configuration Card */
+        .config-card {
+            background: white;
+            border: 2px solid #E5E5E5;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .config-card:hover {
+            border-color: #0066CC;
+            box-shadow: 0 6px 20px rgba(0,102,204,0.15);
+            transform: translateY(-2px);
+        }
+
+        .config-card.active {
+            border-color: #0066CC;
+            border-width: 3px;
+            background: linear-gradient(135deg, #f8fafe 0%, #e3f2fd 100%);
+            box-shadow: 0 8px 25px rgba(0,102,204,0.2);
+        }
+
+        .config-card.completed {
+            border-color: #00A651;
+            background: linear-gradient(135deg, #f8fdf9 0%, #e8f5e9 100%);
+        }
+
+        .config-card.error {
+            border-color: #e74c3c;
+            background: linear-gradient(135deg, #fef5f5 0%, #ffeaa7 100%);
+        }
+
+        /* Card Status Indicator */
+        .card-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .status-not-started {
+            background: #f0f0f0;
+            color: #999;
+        }
+
+        .status-in-progress {
+            background: #fff3cd;
+            color: #f39c12;
+        }
+
+        .status-valid {
+            background: #d4edda;
+            color: #00A651;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #e74c3c;
+        }
+
+        /* Card Content */
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .card-icon {
+            width: 32px;
+            height: 32px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .card-title-section {
+            flex: 1;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 2px;
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .card-content {
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .card-selection {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .card-price {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .card-price .copay {
+            color: #00A651;
+            font-weight: 600;
+        }
+
+        /* Special Cards */
+        .config-card.frame-card {
+            grid-column: span 2;
+        }
+
+        .frame-preview {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .frame-thumbnail {
+            width: 100px;
+            height: 70px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .frame-details {
+            flex: 1;
+        }
+
+        .frame-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .frame-specs {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Live Invoice Panel */
+        .invoice-panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: sticky;
+            top: 20px;
+        }
+
+        .invoice-header {
+            background: linear-gradient(135deg, #0066CC 0%, #0052a3 100%);
+            color: white;
+            padding: 20px;
+        }
+
+        .invoice-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .invoice-subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .invoice-body {
+            padding: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .invoice-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .invoice-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .invoice-line {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 10px;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+
+        .invoice-line.header {
+            font-weight: 600;
+            color: #666;
+            font-size: 11px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #E5E5E5;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+        }
+
+        .invoice-item {
+            color: #333;
+        }
+
+        .invoice-retail {
+            text-align: right;
+            color: #666;
+        }
+
+        .invoice-copay {
+            text-align: right;
+            color: #00A651;
+            font-weight: 600;
+        }
+
+        /* Invoice Totals */
+        .invoice-totals {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: -20px;
+            margin-top: 20px;
+        }
+
+        .total-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .total-line.grand-total {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            padding-top: 15px;
+            border-top: 2px solid #E5E5E5;
+        }
+
+        .total-line.grand-total .amount {
+            color: #00A651;
+        }
+
+        /* Action Buttons */
+        .invoice-actions {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #E5E5E5;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: #0066CC;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0052a3;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,102,204,0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #333;
+            border: 1px solid #E5E5E5;
+        }
+
+        .btn-secondary:hover {
+            background: #f5f5f5;
+        }
+
+        /* Validation Messages */
+        .validation-message {
+            margin-top: 20px;
+            padding: 12px;
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        .validation-message.error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .validation-message.success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        /* Quick Actions Bar */
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .quick-action-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-action-btn:hover {
+            background: #0066CC;
+            color: white;
+            border-color: #0066CC;
+        }
+
+        /* Progress Overview */
+        .progress-overview {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #e8f4fd 0%, #d1e7fd 100%);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .progress-stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .progress-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0066CC;
+        }
+
+        .progress-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .invoice-panel {
+                position: relative;
+                margin-top: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .config-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .config-card.frame-card {
+                grid-column: span 1;
+            }
+            
+            .header {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section (matching original design) -->
+        <header class="header">
+            <div class="patient-info">
+                <h3>Patient Information</h3>
+                <div style="font-size: 14px; color: #666;">
+                    <div style="font-weight: 600; color: #333; margin-bottom: 8px;">Sarah Johnson</div>
+                    <div>DOB: 03/15/1985</div>
+                    <div>Phone: (555) 123-4567</div>
+                    <div style="margin-top: 10px;">
+                        <div style="font-weight: 600; color: #333;">Insurance: VSP Vision Care</div>
+                        <div style="font-size: 12px;">Member ID: 123456789</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="prescription-panel">
+                <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 15px;">Active Prescription</h3>
+                <div style="display: grid; grid-template-columns: auto repeat(4, 1fr); gap: 6px; font-size: 12px;">
+                    <div style="font-weight: 600; padding: 4px; background: #e9ecef; border-radius: 3px; text-align: center;"></div>
+                    <div style="font-weight: 600; padding: 4px; background: #e9ecef; border-radius: 3px; text-align: center;">SPH</div>
+                    <div style="font-weight: 600; padding: 4px; background: #e9ecef; border-radius: 3px; text-align: center;">CYL</div>
+                    <div style="font-weight: 600; padding: 4px; background: #e9ecef; border-radius: 3px; text-align: center;">Axis</div>
+                    <div style="font-weight: 600; padding: 4px; background: #e9ecef; border-radius: 3px; text-align: center;">Add</div>
+                    
+                    <div style="font-weight: 600; padding: 4px;">OD (Right)</div>
+                    <div style="padding: 4px; background: white; border: 1px solid #ddd; border-radius: 3px; text-align: center;">-2.25</div>
+                    <div style="padding: 4px; background: white; border: 1px solid #ddd; border-radius: 3px; text-align: center;">-0.75</div>
+                    <div style="padding: 4px; background: white; border: 1px solid #ddd; border-radius: 3px; text-align: center;">180</div>
+                    <div style="padding: 4px; background: white; border: 1px solid #ddd; border-radius: 3px; text-align: center;">+2.00</div>
+                    
+                    <div style="font-weight: 600; padding: 4px;">OS (Left)</div>
+                    <div style="padding: 4px; background: white; border: 1px solid #ddd; border-radius: 3px; text-align: center;">-2.50</div>
+                    <div style="padding: 4px; background: white; border: 1px solid #ddd; border-radius: 3px; text-align: center;">-0.50</div>
+                    <div style="padding: 4px; background: white; border: 1px solid #ddd; border-radius: 3px; text-align: center;">175</div>
+                    <div style="padding: 4px; background: white; border: 1px solid #ddd; border-radius: 3px; text-align: center;">+2.00</div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; color: #666;">
+                    <span>Dr. Michael Chen</span>
+                    <span>Expires: 07/15/2026</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Configurator Board -->
+            <div class="configurator-board">
+                <div class="board-header">
+                    <h2 class="board-title">Order Configurator</h2>
+                    <p class="board-subtitle">Click any card to configure. Jump between sections in any order.</p>
+                </div>
+
+                <!-- Progress Overview -->
+                <div class="progress-overview">
+                    <div class="progress-stat">
+                        <div class="progress-number">3</div>
+                        <div class="progress-label">Completed</div>
+                    </div>
+                    <div class="progress-stat">
+                        <div class="progress-number">2</div>
+                        <div class="progress-label">In Progress</div>
+                    </div>
+                    <div class="progress-stat">
+                        <div class="progress-number">3</div>
+                        <div class="progress-label">Not Started</div>
+                    </div>
+                    <div style="margin-left: auto; display: flex; gap: 10px;">
+                        <button class="quick-action-btn">Reset All</button>
+                        <button class="quick-action-btn">Load Template</button>
+                        <button class="quick-action-btn">Validate Order</button>
+                    </div>
+                </div>
+
+                <!-- Configuration Cards Grid -->
+                <div class="config-grid">
+                    <!-- Frame Card (Completed) -->
+                    <div class="config-card frame-card completed" onclick="openFrameSelector()">
+                        <div class="card-status status-valid">✓</div>
+                        <div class="card-header">
+                            <div class="card-icon">👓</div>
+                            <div class="card-title-section">
+                                <div class="card-title">Frame Selection</div>
+                                <div class="card-subtitle">Choose frame style and size</div>
+                            </div>
+                        </div>
+                        <div class="frame-preview">
+                            <div class="frame-thumbnail">Frame Image</div>
+                            <div class="frame-details">
+                                <div class="frame-name">Desmon - Oliver Peoples</div>
+                                <div class="frame-specs">Tortoise • Size: S (128mm) • Acetate</div>
+                                <div class="card-price" style="margin-top: 8px;">
+                                    <span>Retail: $454.00</span>
+                                    <span class="copay">Copay: $210.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lens Type Card (Completed) -->
+                    <div class="config-card completed" onclick="openLensType()">
+                        <div class="card-status status-valid">✓</div>
+                        <div class="card-header">
+                            <div class="card-icon">🔄</div>
+                            <div class="card-title-section">
+                                <div class="card-title">Lens Type</div>
+                                <div class="card-subtitle">Vision correction type</div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-selection" id="lens-type-selection">Progressive Lenses</div>
+                            <div class="card-price">
+                                <span id="lens-type-retail">Retail: $200.00</span>
+                                <span class="copay" id="lens-type-copay">Copay: $80.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lens Design Card (Completed) -->
+                    <div class="config-card completed" onclick="openLensDesign()">
+                        <div class="card-status status-valid">✓</div>
+                        <div class="card-header">
+                            <div class="card-icon">✨</div>
+                            <div class="card-title-section">
+                                <div class="card-title">Lens Design</div>
+                                <div class="card-subtitle">Specific lens brand/model</div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-selection">Varilux XR Track</div>
+                            <div class="card-price">
+                                <span>Retail: $349.00</span>
+                                <span class="copay">Copay: $185.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Material Card (In Progress) -->
+                    <div class="config-card active" onclick="openMaterial()">
+                        <div class="card-status status-in-progress">⚡</div>
+                        <div class="card-header">
+                            <div class="card-icon">💎</div>
+                            <div class="card-title-section">
+                                <div class="card-title">Lens Material</div>
+                                <div class="card-subtitle">Thickness and weight</div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-selection" style="color: #f39c12;">Selecting...</div>
+                            <div class="card-price">
+                                <span>Choose material</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coatings Card (In Progress) -->
+                    <div class="config-card" onclick="openCoatings()">
+                        <div class="card-status status-in-progress">⚡</div>
+                        <div class="card-header">
+                            <div class="card-icon">🛡️</div>
+                            <div class="card-title-section">
+                                <div class="card-title">Coatings</div>
+                                <div class="card-subtitle">Anti-reflective & protection</div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-selection" style="color: #f39c12;">Partial selection</div>
+                            <div class="card-price">
+                                <span>Crizal Sapphire HR selected</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Options Card (Not Started) -->
+                    <div class="config-card" onclick="openOptions()">
+                        <div class="card-status status-not-started">○</div>
+                        <div class="card-header">
+                            <div class="card-icon">🌞</div>
+                            <div class="card-title-section">
+                                <div class="card-title">Lens Options</div>
+                                <div class="card-subtitle">Transitions, tints, etc.</div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-selection" style="color: #999;">Not configured</div>
+                            <div class="card-price">
+                                <span>Optional features</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Measurements Card (Error) -->
+                    <div class="config-card error" onclick="openMeasurements()">
+                        <div class="card-status status-error">!</div>
+                        <div class="card-header">
+                            <div class="card-icon">📏</div>
+                            <div class="card-title-section">
+                                <div class="card-title">Measurements</div>
+                                <div class="card-subtitle">PD, fitting height, etc.</div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-selection" style="color: #e74c3c;">Missing required data</div>
+                            <div class="card-price">
+                                <span>Progressive requires fitting height</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insurance Card (Not Started) -->
+                    <div class="config-card" onclick="openInsurance()">
+                        <div class="card-status status-not-started">○</div>
+                        <div class="card-header">
+                            <div class="card-icon">💳</div>
+                            <div class="card-title-section">
+                                <div class="card-title">Insurance Benefits</div>
+                                <div class="card-subtitle">Coverage verification</div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-selection" style="color: #999;">Not verified</div>
+                            <div class="card-price">
+                                <span>VSP Vision Care</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Validation Messages -->
+                <div class="validation-message error">
+                    <strong>⚠️ Order cannot be submitted:</strong> Missing required measurements for progressive lenses. Please complete the Measurements section.
+                </div>
+            </div>
+
+            <!-- Live Invoice Panel -->
+            <div class="invoice-panel">
+                <div class="invoice-header">
+                    <div class="invoice-title">Live Order Summary</div>
+                    <div class="invoice-subtitle">Updates instantly as you configure</div>
+                </div>
+
+                <div class="invoice-body">
+                    <!-- Frame Section -->
+                    <div class="invoice-section">
+                        <div class="invoice-line header">
+                            <div>Item Description</div>
+                            <div style="text-align: right;">Retail</div>
+                            <div style="text-align: right;">Patient</div>
+                        </div>
+                        
+                        <div class="invoice-line">
+                            <div class="invoice-item">
+                                <strong>Frame</strong><br>
+                                <span style="font-size: 12px; color: #666;">Desmon - Oliver Peoples</span>
+                            </div>
+                            <div class="invoice-retail">$454.00</div>
+                            <div class="invoice-copay">$210.00</div>
+                        </div>
+                    </div>
+
+                    <!-- Lenses Section -->
+                    <div class="invoice-section">
+                        <div class="invoice-line header">
+                            <div>Item Description</div>
+                            <div style="text-align: right;">Retail</div>
+                            <div style="text-align: right;">Patient</div>
+                        </div>
+                        
+                        <!-- Lens Type Line (dynamic) -->
+                        <div class="invoice-line" id="invoice-lens-type-line">
+                            <div class="invoice-item">
+                                <span>Lens Type: </span><strong id="invoice-lens-type-label">Progressive Lenses</strong>
+                            </div>
+                            <div class="invoice-retail" id="invoice-lens-type-retail">$200.00</div>
+                            <div class="invoice-copay" id="invoice-lens-type-copay">$80.00</div>
+                        </div>
+
+                        <!-- Lens Design Line (static demo price) -->
+                        <div class="invoice-line">
+                            <div class="invoice-item">
+                                <strong>Progressive Lenses</strong><br>
+                                <span style="font-size: 12px; color: #666;">Varilux XR Track</span>
+                            </div>
+                            <div class="invoice-retail">$349.00</div>
+                            <div class="invoice-copay">$185.00</div>
+                        </div>
+                        
+                        <div class="invoice-line">
+                            <div class="invoice-item" style="padding-left: 20px;">
+                                <span style="color: #f39c12;">⚡ Material: Pending selection</span>
+                            </div>
+                            <div class="invoice-retail">—</div>
+                            <div class="invoice-copay">—</div>
+                        </div>
+                        
+                        <div class="invoice-line">
+                            <div class="invoice-item" style="padding-left: 20px;">
+                                <span style="color: #f39c12;">⚡ Coating: Crizal Sapphire HR</span>
+                            </div>
+                            <div class="invoice-retail">$165.00</div>
+                            <div class="invoice-copay">$40.00</div>
+                        </div>
+                        
+                        <div class="invoice-line">
+                            <div class="invoice-item" style="padding-left: 20px;">
+                                <span style="color: #999;">○ Options: Not configured</span>
+                            </div>
+                            <div class="invoice-retail">—</div>
+                            <div class="invoice-copay">—</div>
+                        </div>
+                    </div>
+
+                    <!-- Status Indicators -->
+                    <div class="invoice-section">
+                        <div style="padding: 10px; background: #fff3cd; border-radius: 6px; font-size: 13px;">
+                            <strong>⚠️ Incomplete Items:</strong>
+                            <ul style="margin: 5px 0 0 20px; padding: 0;">
+                                <li>Lens Material selection required</li>
+                                <li>Measurements missing (PD, Fitting Height)</li>
+                                <li>Insurance verification pending</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Invoice Totals -->
+                <div class="invoice-totals">
+                    <div class="total-line">
+                        <span>Subtotal (Retail)</span>
+                        <span id="subtotal-retail-amount">$968.00</span>
+                    </div>
+                    <div class="total-line">
+                        <span>Insurance Coverage</span>
+                        <span id="insurance-coverage-amount" style="color: #0066CC;">-$533.00</span>
+                    </div>
+                    <div class="total-line">
+                        <span>Discounts Applied</span>
+                        <span id="discounts-amount">-$0.00</span>
+                    </div>
+                    <div class="total-line grand-total">
+                        <span>Patient Responsibility</span>
+                        <span class="amount" id="patient-responsibility-amount">$435.00</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="invoice-actions">
+                    <button class="btn btn-secondary" onclick="saveQuote()">Save Quote</button>
+                    <button class="btn btn-primary" onclick="validateAndCheckout()">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration state management
+        const orderState = {
+            frame: {
+                status: 'valid',
+                selection: 'Desmon - Oliver Peoples',
+                retail: 454.00,
+                copay: 210.00
+            },
+            lensType: {
+                status: 'valid',
+                selection: 'Progressive Lenses',
+                retail: 200.00,
+                copay: 80.00
+            },
+            lensDesign: {
+                status: 'valid',
+                selection: 'Varilux XR Track',
+                retail: 349.00,
+                copay: 185.00
+            },
+            material: {
+                status: 'in-progress',
+                selection: null,
+                retail: 0,
+                copay: 0
+            },
+            coatings: {
+                status: 'in-progress',
+                selection: 'Crizal Sapphire HR',
+                retail: 165.00,
+                copay: 40.00
+            },
+            options: {
+                status: 'not-started',
+                selection: null,
+                retail: 0,
+                copay: 0
+            },
+            measurements: {
+                status: 'error',
+                selection: null,
+                errors: ['Missing fitting height', 'Missing PD']
+            },
+            insurance: {
+                status: 'not-started',
+                verified: false
+            }
+        };
+
+        // Card click handlers
+        function openFrameSelector() {
+            showConfigModal('Frame Selection', 'Select from our collection of premium frames');
+        }
+
+        function openLensType() {
+            showLensTypeModal();
+        }
+
+        function openLensDesign() {
+            showConfigModal('Lens Design', 'Select specific lens brand and technology');
+        }
+
+        function openMaterial() {
+            showConfigModal('Lens Material', 'Choose material based on your prescription and lifestyle');
+        }
+
+        function openCoatings() {
+            showConfigModal('Lens Coatings', 'Add protective and performance coatings');
+        }
+
+        function openOptions() {
+            showConfigModal('Lens Options', 'Add Transitions, tints, and other features');
+        }
+
+        function openMeasurements() {
+            showConfigModal('Measurements', 'Enter required measurements for your lenses');
+        }
+
+        function openInsurance() {
+            showConfigModal('Insurance Verification', 'Verify coverage and benefits');
+        }
+
+        // Modal display function
+        function showConfigModal(title, description) {
+            // Create modal overlay
+            const modalHTML = `
+                <div id="configModal" style="
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: rgba(0,0,0,0.5);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 1000;
+                ">
+                    <div style="
+                        background: white;
+                        border-radius: 12px;
+                        width: 90%;
+                        max-width: 800px;
+                        max-height: 90vh;
+                        overflow: hidden;
+                        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+                    ">
+                        <div style="
+                            padding: 30px;
+                            border-bottom: 1px solid #E5E5E5;
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                        ">
+                            <div>
+                                <h2 style="margin: 0; font-size: 24px; color: #333;">${title}</h2>
+                                <p style="margin: 5px 0 0 0; color: #666; font-size: 14px;">${description}</p>
+                            </div>
+                            <button onclick="closeConfigModal()" style="
+                                background: none;
+                                border: none;
+                                font-size: 24px;
+                                color: #666;
+                                cursor: pointer;
+                                padding: 0;
+                                width: 30px;
+                                height: 30px;
+                            ">&times;</button>
+                        </div>
+                        <div style="
+                            padding: 30px;
+                            max-height: calc(90vh - 200px);
+                            overflow-y: auto;
+                        ">
+                            <div style="
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                height: 300px;
+                                background: #f8f9fa;
+                                border-radius: 8px;
+                                color: #666;
+                            ">
+                                Configuration interface for ${title} would appear here
+                            </div>
+                        </div>
+                        <div style="
+                            padding: 30px;
+                            border-top: 1px solid #E5E5E5;
+                            display: flex;
+                            gap: 15px;
+                            justify-content: flex-end;
+                            background: #f8f9fa;
+                        ">
+                            <button onclick="closeConfigModal()" style="
+                                padding: 12px 24px;
+                                background: white;
+                                color: #333;
+                                border: 1px solid #E5E5E5;
+                                border-radius: 6px;
+                                font-weight: 600;
+                                cursor: pointer;
+                            ">Cancel</button>
+                            <button onclick="saveAndClose()" style="
+                                padding: 12px 24px;
+                                background: #0066CC;
+                                color: white;
+                                border: none;
+                                border-radius: 6px;
+                                font-weight: 600;
+                                cursor: pointer;
+                            ">Save Selection</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Add modal to page
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+
+        // Lens Type modal and logic
+        const lensTypePricing = {
+            singleVision: { label: 'Single Vision', retail: 120.00, copay: 40.00 },
+            progressive: { label: 'Progressive Lenses (Recommended)', retail: 200.00, copay: 80.00 },
+            bifocal: { label: 'Bifocal', retail: 150.00, copay: 60.00 },
+            trifocal: { label: 'Trifocal', retail: 180.00, copay: 70.00 }
+        };
+
+        function currency(amount) {
+            return `$${amount.toFixed(2)}`;
+        }
+
+        function showLensTypeModal() {
+            const currentSelection = Object.values(lensTypePricing).find(p => p.label.startsWith(orderState.lensType.selection))
+                ? orderState.lensType.selection
+                : 'Progressive Lenses';
+
+            const modalHTML = `
+                <div id="configModal" style="position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000;">
+                    <div style="background: white; border-radius: 12px; width: 92%; max-width: 840px; max-height: 90vh; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+                        <div style="padding: 24px 28px; border-bottom: 1px solid #E5E5E5; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h2 style="margin: 0; font-size: 22px; color: #333;">Lens Type</h2>
+                                <p style="margin: 6px 0 0 0; color: #666; font-size: 14px;">Choose your vision correction type</p>
+                            </div>
+                            <button onclick="closeConfigModal()" style="background: none; border: none; font-size: 24px; color: #666; cursor: pointer; padding: 0; width: 30px; height: 30px;">&times;</button>
+                        </div>
+                        <div style="padding: 22px 28px; max-height: calc(90vh - 180px); overflow-y: auto;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                ${Object.entries(lensTypePricing).map(([key, v]) => `
+                                    <label style="display: flex; gap: 12px; border: 1px solid #E5E5E5; border-radius: 10px; padding: 14px; align-items: center; cursor: pointer;">
+                                        <input type="radio" name="lensTypeOption" value="${key}" ${orderState.lensType.selection.toLowerCase().includes(v.label.toLowerCase().split(' ')[0]) ? 'checked' : ''} />
+                                        <div style="flex:1;">
+                                            <div style="display:flex; align-items:center; gap:8px;">
+                                                <span style="font-weight:600; color:#333;">${v.label.replace(' (Recommended)', '')}</span>
+                                                ${key === 'progressive' ? '<span style="font-size:11px; color:#0066CC; background:#e8f4fd; border:1px solid #b7dcff; padding:2px 6px; border-radius:12px;">Recommended</span>' : ''}
+                                            </div>
+                                            <div style="font-size:12px; color:#666; margin-top:4px;">Retail: ${currency(v.retail)} • Patient: <span style="color:#00A651; font-weight:600;">${currency(v.copay)}</span></div>
+                                            <ul style="margin:8px 0 0 18px; color:#666; font-size:12px;">
+                                                ${key === 'singleVision' ? '<li>Great for one field of view (distance or near)</li>' : ''}
+                                                ${key === 'progressive' ? '<li>Seamless distance-to-near with no line</li>' : ''}
+                                                ${key === 'bifocal' ? '<li>Two zones with visible line</li>' : ''}
+                                                ${key === 'trifocal' ? '<li>Three zones with visible lines</li>' : ''}
+                                            </ul>
+                                        </div>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div style="padding: 20px 28px; border-top: 1px solid #E5E5E5; display: flex; gap: 12px; justify-content: flex-end; background: #f8f9fa;">
+                            <button onclick="closeConfigModal()" style="padding: 12px 20px; background: white; color: #333; border: 1px solid #E5E5E5; border-radius: 6px; font-weight: 600; cursor: pointer;">Cancel</button>
+                            <button onclick="saveLensTypeSelection()" style="padding: 12px 20px; background: #0066CC; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Save Selection</button>
+                        </div>
+                    </div>
+                </div>`;
+
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+
+        function saveLensTypeSelection() {
+            const selected = document.querySelector('input[name="lensTypeOption"]:checked');
+            if (!selected) { closeConfigModal(); return; }
+            const pricing = lensTypePricing[selected.value];
+
+            orderState.lensType.status = 'valid';
+            orderState.lensType.selection = pricing.label.replace(' (Recommended)', '');
+            orderState.lensType.retail = pricing.retail;
+            orderState.lensType.copay = pricing.copay;
+
+            // Update card display
+            const selEl = document.getElementById('lens-type-selection');
+            const retailEl = document.getElementById('lens-type-retail');
+            const copayEl = document.getElementById('lens-type-copay');
+            if (selEl) selEl.textContent = orderState.lensType.selection;
+            if (retailEl) retailEl.textContent = `Retail: ${currency(orderState.lensType.retail)}`;
+            if (copayEl) copayEl.textContent = `Copay: ${currency(orderState.lensType.copay)}`;
+
+            // Update invoice line
+            const invLabel = document.getElementById('invoice-lens-type-label');
+            const invRetail = document.getElementById('invoice-lens-type-retail');
+            const invCopay = document.getElementById('invoice-lens-type-copay');
+            if (invLabel) invLabel.textContent = orderState.lensType.selection;
+            if (invRetail) invRetail.textContent = currency(orderState.lensType.retail);
+            if (invCopay) invCopay.textContent = currency(orderState.lensType.copay);
+
+            updateInvoiceDisplay();
+            closeConfigModal();
+        }
+
+        function closeConfigModal() {
+            const modal = document.getElementById('configModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        function saveAndClose() {
+            // Update state and refresh display
+            updateInvoiceDisplay();
+            closeConfigModal();
+        }
+
+        function updateInvoiceDisplay() {
+            // Calculate totals from state
+            let retailTotal = 0;
+            let copayTotal = 0;
+
+            Object.values(orderState).forEach(section => {
+                if (typeof section.retail === 'number' && typeof section.copay === 'number') {
+                    retailTotal += section.retail;
+                    copayTotal += section.copay;
+                }
+            });
+
+            const coverage = Math.max(0, retailTotal - copayTotal);
+
+            // Update totals in DOM
+            const subtotalEl = document.getElementById('subtotal-retail-amount');
+            const coverageEl = document.getElementById('insurance-coverage-amount');
+            const patientEl = document.getElementById('patient-responsibility-amount');
+
+            if (subtotalEl) subtotalEl.textContent = currency(retailTotal);
+            if (coverageEl) coverageEl.textContent = `-${currency(coverage)}`;
+            if (patientEl) patientEl.textContent = currency(copayTotal);
+        }
+
+        function validateAndCheckout() {
+            // Check for required fields
+            const errors = [];
+            
+            if (orderState.material.status !== 'valid') {
+                errors.push('Lens material selection required');
+            }
+            
+            if (orderState.measurements.status === 'error') {
+                errors.push('Measurements incomplete');
+            }
+            
+            if (errors.length > 0) {
+                alert('Please complete the following:\n\n' + errors.join('\n'));
+            } else {
+                alert('Proceeding to checkout...');
+            }
+        }
+
+        function saveQuote() {
+            alert('Order saved as quote #Q-2024-0727-001');
+        }
+
+        // Add hover effects for cards
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add real-time updates when cards are clicked
+            const cards = document.querySelectorAll('.config-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Simulate real-time invoice updates
+            setInterval(() => {
+                // This would poll for changes and update the invoice
+                // For demo, we're just showing the concept
+            }, 1000);
+        });
+
+        // Handle keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Quick access shortcuts
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case '1': openFrameSelector(); break;
+                    case '2': openLensType(); break;
+                    case '3': openLensDesign(); break;
+                    case '4': openMaterial(); break;
+                    case '5': openCoatings(); break;
+                    case '6': openOptions(); break;
+                    case '7': openMeasurements(); break;
+                    case '8': openInsurance(); break;
+                    case 's': e.preventDefault(); saveQuote(); break;
+                    case 'Enter': e.preventDefault(); validateAndCheckout(); break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
